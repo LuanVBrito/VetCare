@@ -3,10 +3,16 @@ import sqlite3
 
 from flask import Flask, jsonify, redirect
 
+from modulos.agendamento.rotas import bp as agendamento_bp
 from modulos.animais.rotas import bp as animais_bp
 from modulos.auth.rotas import bp as auth_bp
+from modulos.dashboard.rotas import bp as dashboard_bp
+from modulos.pagamentos.rotas import bp as pagamentos_bp
+from modulos.prescricao.rotas import bp as prescricao_bp
+from modulos.prontuario.rotas import bp as prontuario_bp
 from modulos.tutores.rotas import bp as tutores_bp
 from modulos.usuarios.rotas import bp as usuarios_bp
+from modulos.vacinacao.rotas import bp as vacinacao_bp
 from modulos.veterinarios.rotas import bp as veterinarios_bp
 from transversal.db import close_db, init_db
 from transversal.erros import ErroNegocio
@@ -23,7 +29,8 @@ def criar_app(config=None):
     app.teardown_appcontext(close_db)
     init_db(app)
 
-    for bp in (auth_bp, usuarios_bp, tutores_bp, animais_bp, veterinarios_bp):
+    for bp in (auth_bp, usuarios_bp, tutores_bp, animais_bp, veterinarios_bp, agendamento_bp,
+               prontuario_bp, prescricao_bp, vacinacao_bp, pagamentos_bp, dashboard_bp):
         app.register_blueprint(bp)
 
     @app.errorhandler(ErroNegocio)
@@ -36,7 +43,8 @@ def criar_app(config=None):
         if "UNIQUE" in texto:
             mensagem = "Já existe um registro com esse valor (CPF, CRMV ou e-mail repetido)"
         elif "FOREIGN KEY" in texto:
-            mensagem = "Vínculo inválido: tutor inexistente ou registro em uso por outro cadastro (ex.: tutor com animais)"
+            mensagem = ("Vínculo inválido: registro inexistente ou em uso por outro cadastro "
+                        "(ex.: tutor com animais, animal ou veterinário com consultas)")
         else:
             mensagem = "Dados inválidos"
         return jsonify({"erro": mensagem}), 409

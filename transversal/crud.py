@@ -1,4 +1,8 @@
+"""Base reutilizada pelos módulos de cadastro (Repositório -> Serviço -> Rotas).
 
+Mantém cada módulo pequeno: o módulo só declara tabela, campos, validações e perfis.
+Os nomes de tabela/colunas vêm do código (constantes), nunca da requisição.
+"""
 from flask import jsonify, request
 
 from transversal import db
@@ -41,6 +45,7 @@ class Servico:
 
     def __init__(self, repositorio):
         self.repo = repositorio
+
 
     def validar(self, dados):
         faltando = [c for c in self.obrigatorios if not str(dados.get(c) or "").strip()]

@@ -1,3 +1,4 @@
+
 import os
 import sys
 import tempfile
@@ -35,6 +36,7 @@ class TesteApi(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
         return r.get_json()
 
+
     def test_login_invalido(self):
         r = self.c.post("/api/login", json={"email": "admin@vetcare.com", "senha": "errada"})
         self.assertEqual(r.status_code, 401)
@@ -46,6 +48,7 @@ class TesteApi(unittest.TestCase):
         r = self.c.get("/api/tutores", headers={"Authorization": "Bearer lixo"})
         self.assertEqual(r.status_code, 401)
 
+
     def test_crud_usuario_sem_expor_hash(self):
         r = self.c.post("/api/usuarios", headers=self.admin,
                         json={"nome": "Ana", "email": "ana@x.com", "perfil": "RECEPCIONISTA", "senha": "segredo1"})
@@ -54,7 +57,7 @@ class TesteApi(unittest.TestCase):
         self.assertNotIn("senha_hash", u)
         r = self.c.put(f"/api/usuarios/{u['id']}", headers=self.admin, json={"nome": "Ana Maria"})
         self.assertEqual(r.get_json()["nome"], "Ana Maria")
-        self.login("ana@x.com", "segredo1")  
+        self.login("ana@x.com", "segredo1") 
         self.assertEqual(self.c.delete(f"/api/usuarios/{u['id']}", headers=self.admin).status_code, 204)
         self.assertEqual(self.c.get(f"/api/usuarios/{u['id']}", headers=self.admin).status_code, 404)
 
@@ -68,9 +71,11 @@ class TesteApi(unittest.TestCase):
         eu = self.c.get("/api/me", headers=self.admin).get_json()
         self.assertEqual(self.c.delete(f"/api/usuarios/{eu['id']}", headers=self.admin).status_code, 409)
 
+
     def test_rbac(self):
         recep = self.novo_usuario("RECEPCIONISTA", "r@x.com")
         vet = self.novo_usuario("VETERINARIO", "v@x.com")
+
         self.assertEqual(self.c.get("/api/usuarios", headers=recep).status_code, 403)
         self.assertEqual(self.c.get("/api/veterinarios", headers=recep).status_code, 200)
         r = self.c.post("/api/veterinarios", headers=recep, json={"nome": "Dr", "crmv": "1"})
@@ -81,6 +86,7 @@ class TesteApi(unittest.TestCase):
         r = self.c.post("/api/tutores", headers=vet, json={"nome": "Jo", "cpf": "99988877766"})
         self.assertEqual(r.status_code, 403)
 
+
     def test_tutor(self):
         t = self.novo_tutor()
         self.assertEqual(t["cpf"], "12345678901")  
@@ -90,6 +96,7 @@ class TesteApi(unittest.TestCase):
         self.assertEqual(r.get_json()["telefone"], "7199999")
         self.assertEqual(r.get_json()["nome"], "Maria")
 
+    # REQ05
     def test_animal_e_vinculo_com_tutor(self):
         t = self.novo_tutor()
         dados = {"nome": "Rex", "especie": "Cão", "raca": "SRD", "sexo": "M",
@@ -103,6 +110,7 @@ class TesteApi(unittest.TestCase):
         self.assertEqual(self.c.post("/api/animais", headers=self.admin, json={**dados, "sexo": "X"}).status_code, 400)
         self.assertEqual(self.c.post("/api/animais", headers=self.admin, json={**dados, "data_nascimento": "2999-01-01"}).status_code, 400)
         self.assertEqual(self.c.post("/api/animais", headers=self.admin, json={**dados, "data_nascimento": "10/05/2020"}).status_code, 400)
+
         self.assertEqual(self.c.delete(f"/api/tutores/{t['id']}", headers=self.admin).status_code, 409)
         self.assertEqual(self.c.delete(f"/api/animais/{a['id']}", headers=self.admin).status_code, 204)
         self.assertEqual(self.c.delete(f"/api/tutores/{t['id']}", headers=self.admin).status_code, 204)

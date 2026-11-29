@@ -1,3 +1,4 @@
+"""Autenticação (JWT) e autorização por perfil (RBAC) — ADR-002."""
 import datetime
 from functools import wraps
 

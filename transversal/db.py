@@ -36,6 +36,44 @@ CREATE TABLE IF NOT EXISTS animais (
     data_nascimento TEXT,
     tutor_id        INTEGER NOT NULL REFERENCES tutores(id) ON DELETE RESTRICT
 );
+CREATE TABLE IF NOT EXISTS consultas (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    animal_id      INTEGER NOT NULL REFERENCES animais(id) ON DELETE RESTRICT,
+    veterinario_id INTEGER NOT NULL REFERENCES veterinarios(id) ON DELETE RESTRICT,
+    data           TEXT NOT NULL,
+    hora           TEXT NOT NULL,
+    status         TEXT NOT NULL DEFAULT 'AGENDADA' CHECK (status IN ('AGENDADA','CANCELADA','REALIZADA'))
+);
+CREATE INDEX IF NOT EXISTS idx_consultas_data ON consultas(data);
+CREATE INDEX IF NOT EXISTS idx_consultas_animal ON consultas(animal_id);
+CREATE TABLE IF NOT EXISTS atendimentos (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    consulta_id   INTEGER NOT NULL UNIQUE REFERENCES consultas(id) ON DELETE RESTRICT,
+    diagnostico   TEXT NOT NULL,
+    procedimentos TEXT,
+    observacoes   TEXT
+);
+CREATE TABLE IF NOT EXISTS prescricoes (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    atendimento_id INTEGER NOT NULL REFERENCES atendimentos(id) ON DELETE RESTRICT,
+    medicamento    TEXT NOT NULL,
+    dosagem        TEXT NOT NULL,
+    instrucoes     TEXT
+);
+CREATE TABLE IF NOT EXISTS vacinacoes (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    animal_id       INTEGER NOT NULL REFERENCES animais(id) ON DELETE RESTRICT,
+    tipo_vacina     TEXT NOT NULL,
+    data_aplicacao  TEXT NOT NULL,
+    proxima_dose    TEXT
+);
+CREATE TABLE IF NOT EXISTS pagamentos (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    consulta_id    INTEGER NOT NULL REFERENCES consultas(id) ON DELETE RESTRICT,
+    descricao      TEXT NOT NULL,
+    valor_centavos INTEGER NOT NULL CHECK (valor_centavos > 0),
+    data_pagamento TEXT NOT NULL
+);
 """
 
 
@@ -71,6 +109,21 @@ def executar(sql, parametros=()):
         conexao.rollback()
         raise
     return cursor.lastrowid
+
+
+def executar_lote(comandos):
+    conexao = get_db()
+    primeiro = None
+    try:
+        for posicao, (sql, parametros) in enumerate(comandos):
+            cursor = conexao.execute(sql, parametros)
+            if posicao == 0:
+                primeiro = cursor.lastrowid
+        conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
+    return primeiro
 
 
 def init_db(app):

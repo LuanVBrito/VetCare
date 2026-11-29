@@ -33,7 +33,7 @@ class ServicoUsuario(Servico):
     def atualizar(self, id, dados):
         dados = dict(dados)
         senha = dados.pop("senha", None)
-        dados.pop("senha_hash", None)  # nunca aceitar hash vindo do cliente
+        dados.pop("senha_hash", None) 
         if senha:
             dados["senha_hash"] = _hash_da_senha(senha)
         return super().atualizar(id, dados)
