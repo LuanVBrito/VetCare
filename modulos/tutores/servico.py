@@ -5,7 +5,7 @@ from transversal.erros import ErroNegocio
 
 class ServicoTutor(Servico):
     nome_entidade = "Tutor"
-    obrigatorios = ("nome", "cpf")
+    obrigatorios = ("nome", "cpf", "telefone")
 
     def validar(self, dados):
         super().validar(dados)

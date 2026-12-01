@@ -2,7 +2,7 @@ from transversal import db
 from transversal.crud import Repositorio
 
 _SELECT = (
-    "SELECT c.id, c.data, c.hora, c.status, c.animal_id, a.nome AS animal_nome, "
+    "SELECT c.id, c.data, c.hora, c.tipo, c.status, c.animal_id, a.nome AS animal_nome, "
     "t.nome AS tutor_nome, c.veterinario_id, v.nome AS veterinario_nome "
     "FROM consultas c "
     "JOIN animais a ON a.id = c.animal_id "
@@ -29,8 +29,19 @@ class RepositorioConsulta(Repositorio):
         where = " WHERE " + " AND ".join(filtros) if filtros else ""
         return db.consultar(_SELECT + where + " ORDER BY c.data, c.hora, c.id", parametros)
 
+    def atualizar(self, id, dados):
+        with conectar() as conn:
+            conn.execute(
+                """
+                UPDATE agendamentos
+                SET veterinario_id = ?, data = ?, hora = ?
+                WHERE id = ?
+                """,
+                (dados["veterinario_id"], dados["data"], dados["hora"], id),
+            )
+            
     def cancelar(self, id):
         db.executar("UPDATE consultas SET status = 'CANCELADA' WHERE id = ?", (id,))
 
 
-repositorio = RepositorioConsulta("consultas", ["animal_id", "veterinario_id", "data", "hora"], ordem="data")
+repositorio = RepositorioConsulta("consultas", ["animal_id", "veterinario_id", "data", "hora", "tipo"], ordem="data")

@@ -9,6 +9,14 @@ const PERFIS = ['ADMINISTRADOR', 'RECEPCIONISTA', 'VETERINARIO'];
 const ADMIN = ['ADMINISTRADOR'];
 const ADMIN_RECEP = ['ADMINISTRADOR', 'RECEPCIONISTA'];
 const ADMIN_VET = ['ADMINISTRADOR', 'VETERINARIO'];
+const TIPOS_CONSULTA = [
+  ['Consulta',  'Consulta'],
+  ['Retorno',  'Retorno'],
+  ['Vacinação',  'Vacinação'],
+  ['Cirurgia',  'Cirurgia'],
+  ['Internação',  'Internação'],
+  ['Castração',  'Castração'],
+];
 
 // ---------- formatação ----------
 const pad = (n) => String(n).padStart(2, '0');
@@ -26,11 +34,12 @@ const ENTIDADES = {
   agenda: {
     titulo: 'Agenda', singular: 'consulta', caminho: 'consultas', rotuloNovo: 'Agendar consulta', tituloNovo: 'Agendar consulta',
     leitura: PERFIS, escrita: ADMIN_RECEP, editar: false, excluir: false,
+    
     campos: [
       { n: 'data', l: 'Data', tipo: 'date', obrig: true, formato: fmtData },
       { n: 'hora', l: 'Hora', tipo: 'time', obrig: true },
-      { n: 'animal_id', l: 'Animal', tipo: 'select', fonte: 'animais', rotuloOpcao: rotuloAnimal, obrig: true, coluna: 'animal_nome' },
-      { n: 'tutor_nome', l: 'Tutor', soLista: true },
+      { n: 'tipo', l: 'Tipo', tipo: 'select', opcoes: TIPOS_CONSULTA, obrig: true, fixo: true },
+      { n: 'animal_id', l: 'Animal', tipo: 'select', fonte: 'animais', rotuloOpcao: rotuloAnimal, obrig: true, coluna: 'animal_nome', fixo: true },
       { n: 'veterinario_id', l: 'Veterinário', tipo: 'select', fonte: 'veterinarios', obrig: true, coluna: 'veterinario_nome' },
       { n: 'status', l: 'Situação', soLista: true, formato: fmtStatus },
     ],
@@ -40,6 +49,7 @@ const ENTIDADES = {
       { n: 'veterinario_id', l: 'Veterinário', tipo: 'select', fonte: 'veterinarios', vazio: 'Todos' },
     ],
     acoes: [
+      { rotulo: 'Editar', perfis: ADMIN_RECEP, visivel: (r) => r.status === 'AGENDADA', fazer: (r) => abrirForm('agenda', r) },
       { rotulo: 'Cancelar', perfis: ADMIN_RECEP, visivel: (r) => r.status === 'AGENDADA', fazer: cancelarConsulta },
       { rotulo: 'Registrar atendimento', perfis: ADMIN_VET, visivel: (r) => r.status === 'AGENDADA',
         fazer: (r) => abrirForm('atendimentos', null, { extra: { consulta_id: r.id } }) },
@@ -50,7 +60,7 @@ const ENTIDADES = {
     campos: [
       { n: 'nome', l: 'Nome', obrig: true },
       { n: 'cpf', l: 'CPF', obrig: true },
-      { n: 'telefone', l: 'Telefone' },
+      { n: 'telefone', l: 'Telefone', obrig: true },
       { n: 'email', l: 'E-mail', tipo: 'email' },
       { n: 'endereco', l: 'Endereço' },
     ],
@@ -59,7 +69,7 @@ const ENTIDADES = {
     titulo: 'Animais', singular: 'animal', leitura: PERFIS, escrita: ADMIN_RECEP,
     campos: [
       { n: 'nome', l: 'Nome', obrig: true },
-      { n: 'especie', l: 'Espécie', obrig: true },
+      { n: 'especie', l: 'Espécie', obrig: true, tipo: 'select', opcoes: [['Cão', 'Cão'], ['Gato', 'Gato'], ['Coelho', 'Coelho'], ['Hamster', 'Hamster'], ['Ave', 'Ave']] },
       { n: 'raca', l: 'Raça' },
       { n: 'sexo', l: 'Sexo', tipo: 'select', opcoes: [['M', 'Macho'], ['F', 'Fêmea']] },
       { n: 'data_nascimento', l: 'Nascimento', tipo: 'date', formato: fmtData },
@@ -71,8 +81,8 @@ const ENTIDADES = {
     campos: [
       { n: 'nome', l: 'Nome', obrig: true },
       { n: 'crmv', l: 'CRMV', obrig: true },
-      { n: 'especialidade', l: 'Especialidade' },
-      { n: 'telefone', l: 'Telefone' },
+      { n: 'especialidade', l: 'Especialidade', obrig: true, tipo: 'select', opcoes: [['Clínico geral', 'Clínico geral'], ['Dermatologia', 'Dermatologia'], ['Ortopedia', 'Ortopedia'], ['Cardiologia', 'Cardiologia'], ['Oftalmologia', 'Oftalmologia'], ['Cirurgia', 'Cirurgia'], ['Odontologia', 'Odontologia'], ['Felinos', 'Medicina de felinos'], ['Animais silvestres', 'Medicina de animais silvestres e não convencionais']] },
+      { n: 'telefone', l: 'Telefone', obrig: true },
     ],
   },
   prontuario: { titulo: 'Prontuário', leitura: ADMIN_VET, tela: telaProntuario },
@@ -81,8 +91,10 @@ const ENTIDADES = {
     leitura: ADMIN_VET, escrita: ADMIN_VET, editar: false, excluir: false,
     campos: [
       { n: 'animal_id', l: 'Animal', tipo: 'select', fonte: 'animais', rotuloOpcao: rotuloAnimal, obrig: true, coluna: 'animal_nome' },
+      { n: 'veterinario_id', l: 'Veterinário', tipo: 'select', fonte: 'veterinarios', rotuloOpcao: v => v.nome, obrig: true },
       { n: 'tipo_vacina', l: 'Vacina', obrig: true },
       { n: 'data_aplicacao', l: 'Aplicada em', tipo: 'date', obrig: true, formato: fmtData },
+      { n: 'hora', l: 'Hora', tipo: 'time', obrig: true },
       { n: 'proxima_dose', l: 'Próxima dose', tipo: 'date', formato: fmtData },
     ],
     filtros: [{ n: 'animal_id', l: 'Animal', tipo: 'select', fonte: 'animais', rotuloOpcao: rotuloAnimal, vazio: 'Todos' }],
@@ -357,9 +369,10 @@ async function abrirForm(chave, reg = null, opcoes = {}) {
   const campos = document.getElementById('campos');
   campos.replaceChildren();
 
-  for (const c of ent.campos.filter((x) => !x.soLista)) {
+  for (const c of ent.campos.filter((x) => !x.soLista && (!reg || !x.soNovo))) {
     const entrada = await criarControle(c, c.obrig ? 'Selecione...' : '—');
     entrada.required = c.n === 'senha' ? !reg : !!c.obrig; // senha só é obrigatória ao criar
+    entrada.disabled = !!(reg && c.fixo);
     if (reg && c.n !== 'senha') entrada.value = reg[c.n] ?? '';
     else if (c.padrao) entrada.value = c.padrao();
     campos.append(el('label', {}, c.l + (c.obrig ? ' *' : ''), entrada));

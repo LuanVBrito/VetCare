@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS tutores (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     nome     TEXT NOT NULL,
     cpf      TEXT NOT NULL UNIQUE,
-    telefone TEXT,
+    telefone TEXT NOT NULL UNIQUE,
     email    TEXT,
     endereco TEXT
 );
@@ -24,13 +24,13 @@ CREATE TABLE IF NOT EXISTS veterinarios (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     nome         TEXT NOT NULL,
     crmv         TEXT NOT NULL UNIQUE,
-    especialidade TEXT,
-    telefone     TEXT
+    especialidade TEXT CHECK (especialidade IN ('Clínico geral', 'Dermatologia', 'Ortopedia', 'Cardiologia', 'Oftalmologia', 'Cirurgia', 'Odontologia', 'Felinos', 'Animais silvestres')),
+    telefone     TEXT NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS animais (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     nome            TEXT NOT NULL,
-    especie         TEXT NOT NULL,
+    especie         TEXT CHECK (especie IN ('Cão','Gato','Coelho','Hamster','Ave')),
     raca            TEXT,
     sexo            TEXT CHECK (sexo IN ('M','F')),
     data_nascimento TEXT,
@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS consultas (
     veterinario_id INTEGER NOT NULL REFERENCES veterinarios(id) ON DELETE RESTRICT,
     data           TEXT NOT NULL,
     hora           TEXT NOT NULL,
+    tipo           TEXT CHECK (tipo IN ('Consulta','Retorno','Vacinação','Cirurgia','Internação','Castração')),
     status         TEXT NOT NULL DEFAULT 'AGENDADA' CHECK (status IN ('AGENDADA','CANCELADA','REALIZADA'))
 );
 CREATE INDEX IF NOT EXISTS idx_consultas_data ON consultas(data);

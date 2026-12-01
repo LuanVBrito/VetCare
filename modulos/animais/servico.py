@@ -14,6 +14,9 @@ class ServicoAnimal(Servico):
         dados["sexo"] = dados.get("sexo") or None
         if dados["sexo"] not in (None, "M", "F"):
             raise ErroNegocio("Sexo deve ser M ou F", 400)
+        dados["especie"] = dados.get("especie") or None
+        if dados["especie"] not in (None, "Cão", "Gato", "Coelho", "Hamster", "Ave"):
+            raise ErroNegocio("Espécie deve ser um dos listados", 400)
         dados["data_nascimento"] = dados.get("data_nascimento") or None
         if dados["data_nascimento"]:
             try:
