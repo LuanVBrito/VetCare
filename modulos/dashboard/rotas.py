@@ -10,3 +10,8 @@ bp = Blueprint("dashboard", __name__, url_prefix="/api/dashboard")
 @exigir_perfil(ADMIN)
 def dashboard():
     return jsonify(servico.resumo(request.args.get("inicio"), request.args.get("fim")))
+
+# Detalhes extras do dashboard interativo (gráficos)
+from modulos.dashboard import graficos  # noqa: E402
+
+graficos.registrar(bp)

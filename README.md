@@ -3,32 +3,32 @@
 Engenharia de Software 1 (UFBA) — Trabalho Final (evolução do Trabalho II).
 Backend em **Python (Flask) + SQLite** e frontend em **HTML + JavaScript puro**.
 
-## Requisitos implementados (14 de 17 ≈ 82%)
+## Requisitos implementados (14 de 17)
 
-| Requisito | Descrição | Prioridade | Etapa |
+| Requisito | Descrição
 |---|---|---|---|
-| REQ01 | Manter Usuário (perfis: Administrador, Recepcionista, Veterinário) | Alta | 2 |
-| REQ02 | Autenticar Usuário (login com token JWT) | Alta | 2 |
+| REQ01 | Manter Usuário (perfis: Administrador, Recepcionista, Veterinário)
+| REQ02 | Autenticar Usuário (login com token JWT)
 | REQ04 | Manter Tutor | Alta | 2 |
-| REQ05 | Manter Animal (sempre associado a um tutor) | Alta | 2 |
-| REQ06 | Manter Veterinário | Alta | 2 |
-| REQ07 | Agendar Consulta (animal, tutor, veterinário, data e horário) | Alta | Final |
-| REQ08 | Cancelar Consulta | Alta | Final |
-| REQ09 | Consultar Agenda por dia, semana ou profissional | Alta | Final |
+| REQ05 | Manter Animal (sempre associado a um tutor)
+| REQ06 | Manter Veterinário
+| REQ07 | Agendar Consulta (animal, tutor, veterinário, data e horário)
+| REQ08 | Cancelar Consulta
+| REQ09 | Consultar Agenda por dia, semana ou profissional
 | REQ10 | Registrar Atendimento | Alta | Final |
-| REQ11 | Manter Prontuário (histórico de atendimentos do animal) | Alta | Final |
-| REQ12 | Registrar Vacinação | Média | Final |
-| REQ13 | Emitir Prescrição | Média | Final |
-| REQ14 | Registrar Pagamento | Alta | Final |
-| REQ15 | Dashboard Financeiro | Média | Final |
+| REQ11 | Manter Prontuário (histórico de atendimentos do animal)
+| REQ12 | Registrar Vacinação
+| REQ13 | Emitir Prescrição
+| REQ14 | Registrar Pagamento
+| REQ15 | Dashboard Financeiro
 
 ### Fora desta entrega (ficam para uma próxima versão)
 
-| Requisito | Descrição | Prioridade |
+| Requisito | Descrição
 |---|---|---|
-| REQ03 | Recuperar Senha | Média |
-| REQ16 | Notificar Tutor | Média |
-| REQ17 | Gerar Relatórios Gerenciais | Média |
+| REQ03 | Recuperar Senha
+| REQ16 | Notificar Tutor
+| REQ17 | Gerar Relatórios Gerenciais
 
 ## Como o sistema funciona
 

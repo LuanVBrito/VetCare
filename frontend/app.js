@@ -1,5 +1,3 @@
-// VetCare — frontend simples: um CRUD genérico configurado pela tabela ENTIDADES
-// e duas telas montadas à mão (prontuário e dashboard).
 
 const token = sessionStorage.getItem('token');
 const usuario = JSON.parse(sessionStorage.getItem('usuario') || 'null');
@@ -18,7 +16,6 @@ const TIPOS_CONSULTA = [
   ['Castração',  'Castração'],
 ];
 
-// ---------- formatação ----------
 const pad = (n) => String(n).padStart(2, '0');
 const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const fmtData = (v) => (v ? v.split('-').reverse().join('/') : '');
@@ -27,9 +24,6 @@ const fmtStatus = (v) => ({ AGENDADA: 'Agendada', CANCELADA: 'Cancelada', REALIZ
 const rotuloAnimal = (a) => a.nome + ' — ' + a.tutor_nome;
 const rotuloConsulta = (c) => fmtData(c.data) + ' ' + c.hora + ' — ' + c.animal_nome + ' (' + c.tutor_nome + ') — ' + c.veterinario_nome;
 
-// Quem pode ver (leitura) e quem pode alterar (escrita) — o servidor também valida (RBAC).
-// Campos: n = nome, l = rótulo, obrig = obrigatório, tipo, soLista / soNoForm = onde aparece,
-// fonte = lista de outro recurso (select), coluna = campo mostrado na tabela, formato = formatação.
 const ENTIDADES = {
   agenda: {
     titulo: 'Agenda', singular: 'consulta', caminho: 'consultas', rotuloNovo: 'Agendar consulta', tituloNovo: 'Agendar consulta',
@@ -122,7 +116,7 @@ const ENTIDADES = {
       { n: 'senha', l: 'Senha (mín. 6)', tipo: 'password', soNoForm: true },
     ],
   },
-  // formulários abertos a partir de outras telas (não aparecem no menu)
+
   atendimentos: {
     semMenu: true, singular: 'atendimento', tituloNovo: 'Registrar atendimento',
     campos: [
@@ -141,9 +135,9 @@ const ENTIDADES = {
   },
 };
 
-// ---------- utilidades ----------
+
 function el(tag, props = {}, ...filhos) {
-  const e = Object.assign(document.createElement(tag), props); // textContent evita XSS
+  const e = Object.assign(document.createElement(tag), props);
   e.append(...filhos);
   return e;
 }
@@ -164,7 +158,6 @@ async function api(caminho, opcoes = {}) {
   return corpo;
 }
 
-// Cria o controle de um campo (usado nos formulários e nos filtros).
 async function criarControle(c, rotuloVazio) {
   if (c.tipo === 'select') {
     let opcoes = c.opcoes;
@@ -183,7 +176,6 @@ async function criarControle(c, rotuloVazio) {
   return entrada;
 }
 
-// ---------- menu e telas ----------
 let atual = null;
 let recarregarAtual = () => {};
 
@@ -267,7 +259,7 @@ function montarTabela(chave, ent, registros) {
     for (const a of acoes) {
       if (!a.visivel || a.visivel(reg)) botoes.push(el('button', { textContent: a.rotulo, onclick: () => a.fazer(reg) }));
     }
-    if (temAcoes) linha.append(el('td', {}, ...botoes)); // mantém a coluna alinhada mesmo sem botões
+    if (temAcoes) linha.append(el('td', {}, ...botoes));
     corpo.append(linha);
   }
   return el('table', {}, el('thead', {}, cabecalho), corpo);
@@ -293,7 +285,7 @@ async function cancelarConsulta(reg) {
   }
 }
 
-// ---------- prontuário (REQ11) ----------
+
 async function telaProntuario(conteudo) {
   const animais = await api('/animais');
   const seletor = el('select', {}, el('option', { value: '', textContent: 'Selecione o animal...' }),
@@ -332,35 +324,25 @@ function cartaoAtendimento(a, recarregar) {
     }));
 }
 
-// ---------- dashboard financeiro (REQ15) ----------
+
 async function telaDashboard(conteudo) {
-  const inicio = el('input', { type: 'date', value: hoje().slice(0, 8) + '01' });
-  const fim = el('input', { type: 'date', value: hoje() });
-  const cartoes = el('div', { className: 'cartoes' });
-  const numero = (rotulo, valor) => el('div', { className: 'cartao-num' },
-    el('p', { className: 'rotulo', textContent: rotulo }), el('p', { className: 'valor', textContent: valor }));
-  const atualizar = async () => {
-    cartoes.replaceChildren();
-    try {
-      const r = await api('/dashboard?inicio=' + inicio.value + '&fim=' + fim.value);
-      cartoes.append(numero('Total recebido', fmtMoeda(r.total_recebido)),
-        numero('Atendimentos realizados', String(r.quantidade_atendimentos)));
-    } catch (e) {
-      cartoes.append(el('div', { className: 'erro', textContent: e.message }));
-    }
-  };
-  inicio.onchange = atualizar;
-  fim.onchange = atualizar;
-  conteudo.append(el('div', { className: 'filtros' }, el('label', {}, 'De', inicio), el('label', {}, 'Até', fim)), cartoes);
-  await atualizar();
+  // dashboard interativo: código em dashboard.js, carregado na primeira visita
+  if (!window.montarDashboard) {
+    await new Promise((ok, falha) => {
+      const tag = el('script', { src: 'dashboard.js' });
+      tag.onload = ok;
+      tag.onerror = () => falha(new Error('Não foi possível carregar dashboard.js'));
+      document.head.append(tag);
+    });
+  }
+  return window.montarDashboard(conteudo);
 }
 
-// ---------- formulário (criar / editar) ----------
 const dialogo = document.getElementById('dialogo');
 const form = document.getElementById('form');
 let estado = null;
 
-// opcoes: extra (campos fixos enviados junto), caminho (rota de envio) e aoSalvar (o que fazer depois)
+
 async function abrirForm(chave, reg = null, opcoes = {}) {
   const ent = ENTIDADES[chave];
   estado = { chave, reg, extra: opcoes.extra, caminho: opcoes.caminho, aoSalvar: opcoes.aoSalvar || (() => recarregarAtual()) };
@@ -371,7 +353,7 @@ async function abrirForm(chave, reg = null, opcoes = {}) {
 
   for (const c of ent.campos.filter((x) => !x.soLista && (!reg || !x.soNovo))) {
     const entrada = await criarControle(c, c.obrig ? 'Selecione...' : '—');
-    entrada.required = c.n === 'senha' ? !reg : !!c.obrig; // senha só é obrigatória ao criar
+    entrada.required = c.n === 'senha' ? !reg : !!c.obrig;
     entrada.disabled = !!(reg && c.fixo);
     if (reg && c.n !== 'senha') entrada.value = reg[c.n] ?? '';
     else if (c.padrao) entrada.value = c.padrao();
@@ -387,7 +369,7 @@ form.addEventListener('submit', async (e) => {
   const ent = ENTIDADES[estado.chave];
   const dados = Object.fromEntries(new FormData(form));
   for (const c of ent.campos) if (c.fonte && dados[c.n]) dados[c.n] = Number(dados[c.n]);
-  if (estado.reg && !dados.senha) delete dados.senha; // senha vazia na edição = manter a atual
+  if (estado.reg && !dados.senha) delete dados.senha; 
   Object.assign(dados, estado.extra || {});
   try {
     const base = estado.caminho || '/' + (ent.caminho || estado.chave);
@@ -399,7 +381,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- início ----------
+
 document.getElementById('quem').textContent = usuario.nome + ' (' + usuario.perfil + ')';
 document.getElementById('sair').onclick = sair;
 montarMenu();
