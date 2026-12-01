@@ -5,22 +5,22 @@ Backend em **Python (Flask) + SQLite** e frontend em **HTML + JavaScript puro**.
 
 ## Requisitos implementados (14 de 17)
 
-| Requisito | Descrição
-|---|---|---|---|
-| REQ01 | Manter Usuário (perfis: Administrador, Recepcionista, Veterinário)
-| REQ02 | Autenticar Usuário (login com token JWT)
-| REQ04 | Manter Tutor | Alta | 2 |
-| REQ05 | Manter Animal (sempre associado a um tutor)
-| REQ06 | Manter Veterinário
-| REQ07 | Agendar Consulta (animal, tutor, veterinário, data e horário)
-| REQ08 | Cancelar Consulta
-| REQ09 | Consultar Agenda por dia, semana ou profissional
-| REQ10 | Registrar Atendimento | Alta | Final |
-| REQ11 | Manter Prontuário (histórico de atendimentos do animal)
-| REQ12 | Registrar Vacinação
-| REQ13 | Emitir Prescrição
-| REQ14 | Registrar Pagamento
-| REQ15 | Dashboard Financeiro
+| Requisito | Descrição |
+|---|---|---|--- |
+| REQ01 | Manter Usuário (perfis: Administrador, Recepcionista, Veterinário) |
+| REQ02 | Autenticar Usuário (login com token JWT) |
+| REQ04 | Manter Tutor |
+| REQ05 | Manter Animal (sempre associado a um tutor) |
+| REQ06 | Manter Veterinário |
+| REQ07 | Agendar Consulta (animal, tutor, veterinário, data e horário) 
+| REQ08 | Cancelar Consulta |
+| REQ09 | Consultar Agenda por dia, semana ou profissional|
+| REQ10 | Registrar Atendimento Final |
+| REQ11 | Manter Prontuário (histórico de atendimentos do animal) |
+| REQ12 | Registrar Vacinação |
+| REQ13 | Emitir Prescrição |
+| REQ14 | Registrar Pagamento |
+| REQ15 | Dashboard Financeiro |
 
 ### Fora desta entrega (ficam para uma próxima versão)
 
